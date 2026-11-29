@@ -123,7 +123,7 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
         val draft = CallEntry(
             id = UUID.randomUUID().toString(),
             timeIn = DailyLogDocument.nowMilitary(),
-            callType = "CFS"
+            callType = ""
         )
         _editingCall.value = draft
         if (autoStartVoice) {
@@ -276,10 +276,11 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
             when (f) {
                 VoiceFieldId.CALL_TIME_IN -> call.timeIn.isBlank()
                 VoiceFieldId.CALL_TIME_OUT -> call.timeOut.isBlank()
-                VoiceFieldId.CALL_CALLED_OUT_AS -> call.calledOutAs.isBlank()
+                VoiceFieldId.CALL_CALLED_OUT_AS -> call.callType.isBlank()
                 VoiceFieldId.CALL_LOCATION -> call.location.isBlank()
                 VoiceFieldId.CALL_PERSON -> call.person.isBlank()
                 VoiceFieldId.CALL_DESCRIPTION -> call.description.isBlank()
+                VoiceFieldId.CALL_DISPOSITION -> call.dispositionCode.isBlank()
                 VoiceFieldId.CALL_HOW_HANDLED -> call.howHandled.isBlank()
                 else -> false
             }
@@ -301,10 +302,11 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
             VoiceFieldId.DESCRIBE_NEW_DAMAGE -> log.inspection.describeNewDamage.isBlank()
             VoiceFieldId.CALL_TIME_IN -> call?.timeIn.isNullOrBlank()
             VoiceFieldId.CALL_TIME_OUT -> call?.timeOut.isNullOrBlank()
-            VoiceFieldId.CALL_CALLED_OUT_AS -> call?.calledOutAs.isNullOrBlank()
+            VoiceFieldId.CALL_CALLED_OUT_AS -> call?.callType.isNullOrBlank()
             VoiceFieldId.CALL_LOCATION -> call?.location.isNullOrBlank()
             VoiceFieldId.CALL_PERSON -> call?.person.isNullOrBlank()
             VoiceFieldId.CALL_DESCRIPTION -> call?.description.isNullOrBlank()
+            VoiceFieldId.CALL_DISPOSITION -> call?.dispositionCode.isNullOrBlank()
             VoiceFieldId.CALL_HOW_HANDLED -> call?.howHandled.isNullOrBlank()
         }
     }
@@ -347,12 +349,19 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
                 val (type, nature) = VoiceInputParser.parseCallTypeAndNature(text)
                 it.copy(
                     callType = type ?: it.callType.ifBlank { "CFS" },
-                    calledOutAs = nature.ifBlank { text }
+                    calledOutAs = if (nature.isNotBlank()) nature else it.calledOutAs
                 )
             }
             VoiceFieldId.CALL_LOCATION -> updateEditingCall { it.copy(location = text) }
             VoiceFieldId.CALL_PERSON -> updateEditingCall { it.copy(person = text) }
             VoiceFieldId.CALL_DESCRIPTION -> updateEditingCall { it.copy(description = text) }
+            VoiceFieldId.CALL_DISPOSITION -> updateEditingCall {
+                val (disp, handled) = VoiceInputParser.parseDispositionAndHandling(text)
+                it.copy(
+                    dispositionCode = disp ?: text.trim().uppercase().take(6),
+                    howHandled = if (handled.isNotBlank() && disp != null) handled else it.howHandled
+                )
+            }
             VoiceFieldId.CALL_HOW_HANDLED -> updateEditingCall {
                 val (disp, handled) = VoiceInputParser.parseDispositionAndHandling(text)
                 it.copy(
@@ -419,10 +428,11 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
             VoiceFieldId.DESCRIBE_NEW_DAMAGE -> "Describe New Damage"
             VoiceFieldId.CALL_TIME_IN -> "Time In (24h or say 'Now')"
             VoiceFieldId.CALL_TIME_OUT -> "Time Out (24h or say 'Skip')"
-            VoiceFieldId.CALL_CALLED_OUT_AS -> "Called Out As"
+            VoiceFieldId.CALL_CALLED_OUT_AS -> "Called Out As (Type)"
             VoiceFieldId.CALL_LOCATION -> "Location"
             VoiceFieldId.CALL_PERSON -> "Person Involved"
             VoiceFieldId.CALL_DESCRIPTION -> "Description"
+            VoiceFieldId.CALL_DISPOSITION -> "Disposition Code"
             VoiceFieldId.CALL_HOW_HANDLED -> "How Handled"
         }
     }

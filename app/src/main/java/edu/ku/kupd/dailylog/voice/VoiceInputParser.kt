@@ -25,6 +25,7 @@ enum class VoiceFieldId {
     CALL_LOCATION,
     CALL_PERSON,
     CALL_DESCRIPTION,
+    CALL_DISPOSITION,
     CALL_HOW_HANDLED;
 
     companion object {
@@ -46,7 +47,7 @@ enum class VoiceFieldId {
             CALL_LOCATION,
             CALL_PERSON,
             CALL_DESCRIPTION,
-            CALL_HOW_HANDLED
+            CALL_DISPOSITION
         )
     }
 }

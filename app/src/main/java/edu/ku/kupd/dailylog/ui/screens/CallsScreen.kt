@@ -1,14 +1,19 @@
 package edu.ku.kupd.dailylog.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,12 +36,19 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,8 +64,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import edu.ku.kupd.dailylog.model.ActivitySummaryCounts
 import edu.ku.kupd.dailylog.model.CallEntry
 import edu.ku.kupd.dailylog.model.CallTypeOption
@@ -214,24 +224,6 @@ fun CallsScreen(
 
         item { Spacer(Modifier.height(24.dp)) }
     }
-
-    if (editingCall != null) {
-        CallEditorDialog(
-            call = editingCall,
-            savedLocations = savedLocations,
-            voiceState = voiceState,
-            focusRequesters = focusRequesters,
-            bringIntoViewRequesters = bringIntoViewRequesters,
-            onUpdate = onUpdateEditingCall,
-            onSave = onSaveEditingCall,
-            onDismiss = onDismissEditingCall,
-            onMicClick = onMicClick,
-            onNextBlank = onNextBlank,
-            onToggleAutoAdvance = onToggleAutoAdvance,
-            onSkipVoiceField = onSkipVoiceField,
-            onStopVoice = onStopVoice
-        )
-    }
 }
 
 @Composable
@@ -351,9 +343,9 @@ private fun CallCard(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun CallEditorDialog(
+fun CallEditorPanel(
     call: CallEntry,
     savedLocations: List<String>,
     voiceState: VoiceUiState,
@@ -368,198 +360,307 @@ private fun CallEditorDialog(
     onSkipVoiceField: () -> Unit,
     onStopVoice: () -> Unit
 ) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+    BackHandler(onBack = onDismiss)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding()
     ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            shape = MaterialTheme.shapes.large,
-            tonalElevation = 6.dp
-        ) {
-            Column(
+        // Pinned Top Action Bar (always clickable)
+        Surface(tonalElevation = 4.dp, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
+                OutlinedButton(onClick = onDismiss) {
+                    Text("Cancel")
+                }
                 Text(
-                    text = "Call / Activity Entry",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = "Call Entry",
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-
-                VoiceListeningBanner(
-                    voiceState = voiceState,
-                    onToggleAutoAdvance = onToggleAutoAdvance,
-                    onSkipField = onSkipVoiceField,
-                    onStop = onStopVoice
-                )
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    VoiceOutlinedField(
-                        value = call.timeIn,
-                        onValueChange = { v -> onUpdate { it.copy(timeIn = v.take(4)) } },
-                        label = "Time In",
-                        fieldId = VoiceFieldId.CALL_TIME_IN,
-                        voiceState = voiceState,
-                        onMicClick = onMicClick,
-                        onNextBlank = { onNextBlank(VoiceFieldId.CALL_TIME_IN) },
-                        placeholder = "HHMM",
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.weight(1f),
-                        focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
-                        bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
-                        trailingExtra = {
-                            IconButton(onClick = { onUpdate { it.copy(timeIn = DailyLogDocument.nowMilitary()) } }) {
-                                Icon(Icons.Default.Schedule, contentDescription = "Now")
-                            }
-                        }
-                    )
-                    VoiceOutlinedField(
-                        value = call.timeOut,
-                        onValueChange = { v -> onUpdate { it.copy(timeOut = v.take(4)) } },
-                        label = "Time Out",
-                        fieldId = VoiceFieldId.CALL_TIME_OUT,
-                        voiceState = voiceState,
-                        onMicClick = onMicClick,
-                        onNextBlank = { onNextBlank(VoiceFieldId.CALL_TIME_OUT) },
-                        placeholder = "HHMM",
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.weight(1f),
-                        focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
-                        bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
-                        trailingExtra = {
-                            IconButton(onClick = { onUpdate { it.copy(timeOut = DailyLogDocument.nowMilitary()) } }) {
-                                Icon(Icons.Default.Schedule, contentDescription = "Now")
-                            }
-                        }
-                    )
+                Button(onClick = onSave) {
+                    Text("Save Call")
                 }
+            }
+        }
+        HorizontalDivider()
 
-                Text("Call Type", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        // Scrollable Call Form
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            VoiceListeningBanner(
+                voiceState = voiceState,
+                onToggleAutoAdvance = onToggleAutoAdvance,
+                onSkipField = onSkipVoiceField,
+                onStop = onStopVoice
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                VoiceOutlinedField(
+                    value = call.timeIn,
+                    onValueChange = { v -> onUpdate { it.copy(timeIn = v.take(4)) } },
+                    label = "Time In",
+                    fieldId = VoiceFieldId.CALL_TIME_IN,
+                    voiceState = voiceState,
+                    onMicClick = onMicClick,
+                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_TIME_IN) },
+                    placeholder = "HHMM",
+                    keyboardType = KeyboardType.Number,
+                    modifier = Modifier.weight(1f),
+                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
+                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
+                    trailingExtra = {
+                        IconButton(onClick = { onUpdate { it.copy(timeIn = DailyLogDocument.nowMilitary()) } }) {
+                            Icon(Icons.Default.Schedule, contentDescription = "Now")
+                        }
+                    }
+                )
+                VoiceOutlinedField(
+                    value = call.timeOut,
+                    onValueChange = { v -> onUpdate { it.copy(timeOut = v.take(4)) } },
+                    label = "Time Out",
+                    fieldId = VoiceFieldId.CALL_TIME_OUT,
+                    voiceState = voiceState,
+                    onMicClick = onMicClick,
+                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_TIME_OUT) },
+                    placeholder = "HHMM",
+                    keyboardType = KeyboardType.Number,
+                    modifier = Modifier.weight(1f),
+                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
+                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
+                    trailingExtra = {
+                        IconButton(onClick = { onUpdate { it.copy(timeOut = DailyLogDocument.nowMilitary()) } }) {
+                            Icon(Icons.Default.Schedule, contentDescription = "Now")
+                        }
+                    }
+                )
+            }
+
+            // Called Out As (Type) — Official Form Dropdown + Wrapped Chips
+            FormCodeDropdownWithChips(
+                label = "Called Out As (Type)",
+                selectedCode = call.callType,
+                options = CallTypeOption.entries.map { it.code to it.label },
+                voiceFieldId = VoiceFieldId.CALL_CALLED_OUT_AS,
+                voiceState = voiceState,
+                onSelectCode = { code -> onUpdate { it.copy(callType = code) } },
+                onMicClick = onMicClick
+            )
+
+            VoiceOutlinedField(
+                value = call.calledOutAs,
+                onValueChange = { v -> onUpdate { it.copy(calledOutAs = v) } },
+                label = "Call Nature / Details (Optional)",
+                fieldId = VoiceFieldId.CALL_CALLED_OUT_AS,
+                voiceState = voiceState,
+                onMicClick = onMicClick,
+                onNextBlank = { onNextBlank(VoiceFieldId.CALL_CALLED_OUT_AS) },
+                placeholder = "e.g. Disturbance, Unlock, Fire Alarm",
+                focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_CALLED_OUT_AS),
+                bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_CALLED_OUT_AS)
+            )
+
+            VoiceOutlinedField(
+                value = call.location,
+                onValueChange = { v -> onUpdate { it.copy(location = v) } },
+                label = "Location",
+                fieldId = VoiceFieldId.CALL_LOCATION,
+                voiceState = voiceState,
+                onMicClick = onMicClick,
+                onNextBlank = { onNextBlank(VoiceFieldId.CALL_LOCATION) },
+                focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_LOCATION),
+                bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_LOCATION)
+            )
+            if (savedLocations.isNotEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    CallTypeOption.entries.forEach { opt ->
-                        FilterChip(
-                            selected = call.callType == opt.code,
-                            onClick = { onUpdate { it.copy(callType = opt.code) } },
-                            label = { Text(opt.code) }
+                    savedLocations.take(8).forEach { loc ->
+                        AssistChip(
+                            onClick = { onUpdate { it.copy(location = loc) } },
+                            label = { Text(loc) }
                         )
                     }
                 }
+            }
 
-                VoiceOutlinedField(
-                    value = call.calledOutAs,
-                    onValueChange = { v -> onUpdate { it.copy(calledOutAs = v) } },
-                    label = "Called Out As (Nature)",
-                    fieldId = VoiceFieldId.CALL_CALLED_OUT_AS,
-                    voiceState = voiceState,
-                    onMicClick = onMicClick,
-                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_CALLED_OUT_AS) },
-                    placeholder = "e.g. Disturbance, Unlock, Fire Alarm",
-                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_CALLED_OUT_AS),
-                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_CALLED_OUT_AS)
-                )
+            VoiceOutlinedField(
+                value = call.person,
+                onValueChange = { v -> onUpdate { it.copy(person = v) } },
+                label = "Person Involved / RP / Assisting",
+                fieldId = VoiceFieldId.CALL_PERSON,
+                voiceState = voiceState,
+                onMicClick = onMicClick,
+                onNextBlank = { onNextBlank(VoiceFieldId.CALL_PERSON) },
+                focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_PERSON),
+                bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_PERSON)
+            )
 
-                VoiceOutlinedField(
-                    value = call.location,
-                    onValueChange = { v -> onUpdate { it.copy(location = v) } },
-                    label = "Location",
-                    fieldId = VoiceFieldId.CALL_LOCATION,
-                    voiceState = voiceState,
-                    onMicClick = onMicClick,
-                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_LOCATION) },
-                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_LOCATION),
-                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_LOCATION)
-                )
-                if (savedLocations.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        savedLocations.take(8).forEach { loc ->
-                            AssistChip(
-                                onClick = { onUpdate { it.copy(location = loc) } },
-                                label = { Text(loc) }
+            VoiceOutlinedField(
+                value = call.description,
+                onValueChange = { v -> onUpdate { it.copy(description = v) } },
+                label = "Description / PC / RS",
+                fieldId = VoiceFieldId.CALL_DESCRIPTION,
+                voiceState = voiceState,
+                onMicClick = onMicClick,
+                onNextBlank = { onNextBlank(VoiceFieldId.CALL_DESCRIPTION) },
+                singleLine = false,
+                capitalization = KeyboardCapitalization.Sentences,
+                focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_DESCRIPTION),
+                bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_DESCRIPTION)
+            )
+
+            // How Handled (Disposition Code) — Official Form Dropdown + Wrapped Chips
+            FormCodeDropdownWithChips(
+                label = "How Handled (Disposition Code)",
+                selectedCode = call.dispositionCode,
+                options = DispositionOption.entries.map { it.code to it.label },
+                voiceFieldId = VoiceFieldId.CALL_DISPOSITION,
+                voiceState = voiceState,
+                onSelectCode = { code -> onUpdate { it.copy(dispositionCode = code) } },
+                onMicClick = onMicClick
+            )
+
+            VoiceOutlinedField(
+                value = call.howHandled,
+                onValueChange = { v -> onUpdate { it.copy(howHandled = v) } },
+                label = "Additional Handling Notes (Optional)",
+                fieldId = VoiceFieldId.CALL_HOW_HANDLED,
+                voiceState = voiceState,
+                onMicClick = onMicClick,
+                onNextBlank = {},
+                singleLine = false,
+                capitalization = KeyboardCapitalization.Sentences,
+                focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_HOW_HANDLED),
+                bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_HOW_HANDLED)
+            )
+
+            Spacer(Modifier.height(16.dp))
+        }
+
+        // Pinned Bottom Action Bar (always above system nav bar & keyboard)
+        HorizontalDivider()
+        Surface(tonalElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Cancel")
+                }
+                Button(
+                    onClick = onSave,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Save Call")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun FormCodeDropdownWithChips(
+    label: String,
+    selectedCode: String,
+    options: List<Pair<String, String>>,
+    voiceFieldId: VoiceFieldId,
+    voiceState: VoiceUiState,
+    onSelectCode: (String) -> Unit,
+    onMicClick: (VoiceFieldId, String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedOption = options.firstOrNull { it.first.equals(selectedCode, ignoreCase = true) }
+    val displayText = if (selectedOption != null) {
+        "${selectedOption.first} — ${selectedOption.second}"
+    } else {
+        selectedCode
+    }
+    val isVoiceTarget = voiceState.isListening && voiceState.activeField == voiceFieldId
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            OutlinedTextField(
+                value = displayText,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(label) },
+                placeholder = { Text("Tap to choose from form list") },
+                trailingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { onMicClick(voiceFieldId, label) }) {
+                            Icon(
+                                imageVector = Icons.Default.Mic,
+                                contentDescription = "Voice input for $label",
+                                tint = if (isVoiceTarget) {
+                                    MaterialTheme.colorScheme.secondary
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                }
                             )
                         }
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                     }
+                },
+                modifier = Modifier
+                    .menuAnchor(MenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth()
+            )
+
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                options.forEach { (code, fullLabel) ->
+                    DropdownMenuItem(
+                        text = { Text("$code — $fullLabel") },
+                        onClick = {
+                            onSelectCode(code)
+                            expanded = false
+                        }
+                    )
                 }
+            }
+        }
 
-                VoiceOutlinedField(
-                    value = call.person,
-                    onValueChange = { v -> onUpdate { it.copy(person = v) } },
-                    label = "Person Involved / RP / Assisting",
-                    fieldId = VoiceFieldId.CALL_PERSON,
-                    voiceState = voiceState,
-                    onMicClick = onMicClick,
-                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_PERSON) },
-                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_PERSON),
-                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_PERSON)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            options.forEach { (code, _) ->
+                FilterChip(
+                    selected = selectedCode.equals(code, ignoreCase = true),
+                    onClick = {
+                        onSelectCode(if (selectedCode.equals(code, ignoreCase = true)) "" else code)
+                    },
+                    label = { Text(code) }
                 )
-
-                VoiceOutlinedField(
-                    value = call.description,
-                    onValueChange = { v -> onUpdate { it.copy(description = v) } },
-                    label = "Description / PC / RS",
-                    fieldId = VoiceFieldId.CALL_DESCRIPTION,
-                    voiceState = voiceState,
-                    onMicClick = onMicClick,
-                    onNextBlank = { onNextBlank(VoiceFieldId.CALL_DESCRIPTION) },
-                    singleLine = false,
-                    capitalization = KeyboardCapitalization.Sentences,
-                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_DESCRIPTION),
-                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_DESCRIPTION)
-                )
-
-                Text("Disposition Code", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    DispositionOption.entries.forEach { opt ->
-                        FilterChip(
-                            selected = call.dispositionCode == opt.code,
-                            onClick = { onUpdate { it.copy(dispositionCode = opt.code) } },
-                            label = { Text(opt.code) }
-                        )
-                    }
-                }
-
-                VoiceOutlinedField(
-                    value = call.howHandled,
-                    onValueChange = { v -> onUpdate { it.copy(howHandled = v) } },
-                    label = "How Call Was Handled",
-                    fieldId = VoiceFieldId.CALL_HOW_HANDLED,
-                    voiceState = voiceState,
-                    onMicClick = onMicClick,
-                    onNextBlank = {},
-                    singleLine = false,
-                    capitalization = KeyboardCapitalization.Sentences,
-                    focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_HOW_HANDLED),
-                    bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_HOW_HANDLED)
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.End,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    TextButton(onClick = onDismiss) { Text("Cancel") }
-                    Spacer(Modifier.width(8.dp))
-                    Button(onClick = onSave) { Text("Save Call") }
-                }
             }
         }
     }

@@ -8,6 +8,7 @@ import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,11 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.ListAlt
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,6 +49,7 @@ import androidx.core.content.ContextCompat
 import edu.ku.kupd.dailylog.ui.DailyLogViewModel
 import edu.ku.kupd.dailylog.ui.UiEvent
 import edu.ku.kupd.dailylog.ui.components.VoiceListeningBanner
+import edu.ku.kupd.dailylog.ui.screens.CallEditorPanel
 import edu.ku.kupd.dailylog.ui.screens.CallsScreen
 import edu.ku.kupd.dailylog.ui.screens.InspectionScreen
 import edu.ku.kupd.dailylog.ui.screens.ShiftSetupScreen
@@ -62,6 +64,7 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
             val appState by viewModel.appState.collectAsState()
             val voiceState by viewModel.voiceState.collectAsState()
@@ -166,31 +169,33 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     bottomBar = {
-                        NavigationBar {
-                            NavigationBarItem(
-                                selected = selectedTab == 0,
-                                onClick = { selectedTab = 0 },
-                                icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
-                                label = { Text("Shift") }
-                            )
-                            NavigationBarItem(
-                                selected = selectedTab == 1,
-                                onClick = { selectedTab = 1 },
-                                icon = { Icon(Icons.Default.Build, contentDescription = null) },
-                                label = { Text("Inspect") }
-                            )
-                            NavigationBarItem(
-                                selected = selectedTab == 2,
-                                onClick = { selectedTab = 2 },
-                                icon = { Icon(Icons.Default.ListAlt, contentDescription = null) },
-                                label = { Text("Calls (${appState.currentLog.calls.size})") }
-                            )
-                            NavigationBarItem(
-                                selected = selectedTab == 3,
-                                onClick = { selectedTab = 3 },
-                                icon = { Icon(Icons.Default.Send, contentDescription = null) },
-                                label = { Text("Submit") }
-                            )
+                        if (editingCall == null) {
+                            NavigationBar {
+                                NavigationBarItem(
+                                    selected = selectedTab == 0,
+                                    onClick = { selectedTab = 0 },
+                                    icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
+                                    label = { Text("Shift") }
+                                )
+                                NavigationBarItem(
+                                    selected = selectedTab == 1,
+                                    onClick = { selectedTab = 1 },
+                                    icon = { Icon(Icons.Default.Build, contentDescription = null) },
+                                    label = { Text("Inspect") }
+                                )
+                                NavigationBarItem(
+                                    selected = selectedTab == 2,
+                                    onClick = { selectedTab = 2 },
+                                    icon = { Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null) },
+                                    label = { Text("Calls (${appState.currentLog.calls.size})") }
+                                )
+                                NavigationBarItem(
+                                    selected = selectedTab == 3,
+                                    onClick = { selectedTab = 3 },
+                                    icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
+                                    label = { Text("Submit") }
+                                )
+                            }
                         }
                     }
                 ) { innerPadding ->
@@ -199,16 +204,34 @@ class MainActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(innerPadding)
                     ) {
-                        if (editingCall == null) {
+                        val activeCall = editingCall
+                        if (activeCall != null) {
+                            CallEditorPanel(
+                                call = activeCall,
+                                savedLocations = appState.officerProfile.savedLocations,
+                                voiceState = voiceState,
+                                focusRequesters = focusRequesters,
+                                bringIntoViewRequesters = bringIntoViewRequesters,
+                                onUpdate = viewModel::updateEditingCall,
+                                onSave = viewModel::saveEditingCall,
+                                onDismiss = viewModel::dismissCallEditor,
+                                onMicClick = { id, lbl ->
+                                    runWithMicPermission { viewModel.startVoiceForField(id, lbl) }
+                                },
+                                onNextBlank = viewModel::focusNextBlankAfter,
+                                onToggleAutoAdvance = viewModel::setVoiceAutoAdvance,
+                                onSkipVoiceField = viewModel::skipCurrentVoiceField,
+                                onStopVoice = viewModel::stopVoice
+                            )
+                        } else {
                             VoiceListeningBanner(
                                 voiceState = voiceState,
                                 onToggleAutoAdvance = viewModel::setVoiceAutoAdvance,
                                 onSkipField = viewModel::skipCurrentVoiceField,
                                 onStop = viewModel::stopVoice
                             )
-                        }
 
-                        when (selectedTab) {
+                            when (selectedTab) {
                             0 -> ShiftSetupScreen(
                                 appState = appState,
                                 voiceState = voiceState,
@@ -283,6 +306,7 @@ class MainActivity : ComponentActivity() {
                                     selectedTab = 0
                                 }
                             )
+                            }
                         }
                     }
                 }

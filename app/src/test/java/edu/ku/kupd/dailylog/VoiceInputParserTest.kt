@@ -70,5 +70,6 @@ class VoiceInputParserTest {
     fun detectsSkipAndStopCommands() {
         assertEquals(VoiceCommand.Skip, VoiceInputParser.parseCommand("skip"))
         assertEquals(VoiceCommand.Stop, VoiceInputParser.parseCommand("stop voice"))
+        assertEquals(VoiceFieldId.CALL_DISPOSITION, VoiceFieldId.CALL_FIELDS.last())
     }
 }

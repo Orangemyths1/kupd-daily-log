@@ -1,4 +1,6 @@
 import java.io.File
+import java.io.FileInputStream
+import java.security.KeyStore
 
 plugins {
     id("com.android.application")
@@ -15,8 +17,8 @@ android {
         applicationId = "edu.ku.kupd.dailylog"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -25,10 +27,19 @@ android {
         create("release") {
             val storeFilePath = System.getenv("SIGNING_STORE_FILE")
             if (!storeFilePath.isNullOrBlank() && File(storeFilePath).exists()) {
+                val pwd = System.getenv("SIGNING_STORE_PASSWORD") ?: ""
+                val ks = KeyStore.getInstance("PKCS12")
+                FileInputStream(storeFilePath).use { ks.load(it, pwd.toCharArray()) }
+                val envAlias = System.getenv("SIGNING_KEY_ALIAS")
+                val resolvedAlias = if (!envAlias.isNullOrBlank() && ks.containsAlias(envAlias)) {
+                    envAlias
+                } else {
+                    ks.aliases().nextElement()
+                }
                 storeFile = File(storeFilePath)
-                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+                storePassword = pwd
+                keyAlias = resolvedAlias
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: pwd
             }
         }
     }
