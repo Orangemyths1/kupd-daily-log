@@ -46,6 +46,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
+import edu.ku.kupd.dailylog.export.ExportShareHelper
 import edu.ku.kupd.dailylog.ui.DailyLogViewModel
 import edu.ku.kupd.dailylog.ui.UiEvent
 import edu.ku.kupd.dailylog.ui.components.VoiceListeningBanner
@@ -132,6 +133,13 @@ class MainActivity : ComponentActivity() {
                         is UiEvent.LaunchSpeechIntent -> {
                             fallbackTargetField = ev.fieldId
                             speechIntentLauncher.launch(ev.intent)
+                        }
+                        is UiEvent.LaunchChooserIntent -> {
+                            runCatching {
+                                ExportShareHelper.launchSafely(this@MainActivity, ev.intent)
+                            }.onFailure {
+                                snackbarHostState.showSnackbar("Unable to open app: ${it.message}")
+                            }
                         }
                         is UiEvent.FocusField -> {
                             runCatching {

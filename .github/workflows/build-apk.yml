@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log.apk
-          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.1.0.apk
+          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.1.1.apk
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -69,12 +69,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.0
-          name: KUPD Daily Log v1.1.0
+          tag_name: v1.1.1
+          name: KUPD Daily Log v1.1.1
           body: |
-            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.1.0)**.
-            - Added official form dropdown + wrapped chips for **Called Out As (Type)** (`AA, AC, CFS, INV, SA, TS, PC, TRNG`) and **How Handled (Disposition Code)** (`AQ..WRN`).
-            - Pinned **Cancel** and **Save Call** buttons at both the top and bottom of the Call Editor so they are always clickable above the navigation bar and keyboard.
+            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.1.1)**.
+            - Fixed Email and Upload/Share chooser launch to run from the `MainActivity` context (resolves `FLAG_ACTIVITY_NEW_TASK` error).
           files: |
             release-assets/KUPD-Daily-Log.apk
-            release-assets/KUPD-Daily-Log-v1.1.0.apk
+            release-assets/KUPD-Daily-Log-v1.1.1.apk

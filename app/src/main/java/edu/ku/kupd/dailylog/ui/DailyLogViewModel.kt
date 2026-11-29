@@ -30,6 +30,7 @@ import java.util.UUID
 sealed interface UiEvent {
     data class ShowMessage(val message: String) : UiEvent
     data class LaunchSpeechIntent(val fieldId: VoiceFieldId, val intent: Intent) : UiEvent
+    data class LaunchChooserIntent(val intent: Intent) : UiEvent
     data class FocusField(val fieldId: VoiceFieldId) : UiEvent
     data class OpenPdfPreview(val pdfFile: File) : UiEvent
 }
@@ -376,11 +377,12 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
     fun emailBoth() {
         val ctx = getApplication<Application>()
         runCatching {
-            ExportShareHelper.emailBothFiles(
+            val chooser = ExportShareHelper.buildEmailBothIntent(
                 ctx,
                 _appState.value.currentLog,
                 _appState.value.officerProfile.defaultRecipientEmail
             )
+            _events.tryEmit(UiEvent.LaunchChooserIntent(chooser))
         }.onFailure {
             _events.tryEmit(UiEvent.ShowMessage("Unable to open email app: ${it.message}"))
         }
@@ -389,7 +391,8 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
     fun uploadBoth() {
         val ctx = getApplication<Application>()
         runCatching {
-            ExportShareHelper.uploadBothFiles(ctx, _appState.value.currentLog)
+            val chooser = ExportShareHelper.buildUploadBothIntent(ctx, _appState.value.currentLog)
+            _events.tryEmit(UiEvent.LaunchChooserIntent(chooser))
         }.onFailure {
             _events.tryEmit(UiEvent.ShowMessage("Unable to open share sheet: ${it.message}"))
         }

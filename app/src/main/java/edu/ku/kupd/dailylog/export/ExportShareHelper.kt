@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.export
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -54,11 +55,11 @@ object ExportShareHelper {
         return ExportedPair(docxFile, pdfFile, docxUri, pdfUri)
     }
 
-    fun emailBothFiles(
+    fun buildEmailBothIntent(
         context: Context,
         log: DailyLogDocument,
         recipientEmail: String
-    ) {
+    ): Intent {
         val pair = generateBothToCache(context, log)
         val clip = ClipData.newUri(context.contentResolver, "KUPD Word + PDF", pair.docxUri).apply {
             addItem(ClipData.Item(pair.pdfUri))
@@ -86,10 +87,13 @@ object ExportShareHelper {
             clipData = clip
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Email Word + PDF Daily Log"))
+        return Intent.createChooser(intent, "Email Word + PDF Daily Log").apply {
+            clipData = clip
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
 
-    fun uploadBothFiles(context: Context, log: DailyLogDocument) {
+    fun buildUploadBothIntent(context: Context, log: DailyLogDocument): Intent {
         val pair = generateBothToCache(context, log)
         val clip = ClipData.newUri(context.contentResolver, "KUPD Word + PDF", pair.docxUri).apply {
             addItem(ClipData.Item(pair.pdfUri))
@@ -105,7 +109,17 @@ object ExportShareHelper {
             clipData = clip
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "Upload / Share Word + PDF"))
+        return Intent.createChooser(intent, "Upload / Share Word + PDF").apply {
+            clipData = clip
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    fun launchSafely(context: Context, chooserIntent: Intent) {
+        if (context !is Activity) {
+            chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooserIntent)
     }
 
     fun saveBothToDownloads(context: Context, log: DailyLogDocument): Pair<String, String> {
