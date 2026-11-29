@@ -69,11 +69,11 @@ object VoiceInputParser {
     }
 
     fun <T> findNextBlankField(
-        current: T,
+        current: T?,
         orderedFields: List<T>,
         isBlank: (T) -> Boolean
     ): T? {
-        val idx = orderedFields.indexOf(current)
+        val idx = if (current == null) -1 else orderedFields.indexOf(current)
         val start = if (idx >= 0) idx + 1 else 0
         for (i in start until orderedFields.size) {
             val candidate = orderedFields[i]

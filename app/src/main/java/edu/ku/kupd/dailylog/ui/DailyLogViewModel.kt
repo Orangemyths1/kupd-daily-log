@@ -181,7 +181,7 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun startVoiceFillBlankShiftFields() {
-        val firstBlank = VoiceInputParser.findNextBlankField(
+        val firstBlank = VoiceInputParser.findNextBlankField<VoiceFieldId>(
             current = null,
             orderedFields = VoiceFieldId.SHIFT_FIELDS,
             isBlank = ::isFieldBlank
