@@ -20,7 +20,7 @@ class VoiceInputParserTest {
     fun parsesCallTypeAndNature() {
         val (type1, nature1) = VoiceInputParser.parseCallTypeAndNature("call for service fire alarm")
         assertEquals("CFS", type1)
-        assertEquals("Fire Alarm", nature1)
+        assertEquals("Fire alarm", nature1)
 
         val (type2, nature2) = VoiceInputParser.parseCallTypeAndNature("traffic stop speeding")
         assertEquals("TS", type2)

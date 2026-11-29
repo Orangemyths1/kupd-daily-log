@@ -105,6 +105,7 @@ class LogRepository(private val filesDir: File) {
         val updatedLog = state.currentLog.copy(
             vehicleNumber = trimmed,
             beginningMileage = nextBeginningMileage,
+            endingMileage = if (key != previousKey) "" else state.currentLog.endingMileage,
             inspection = nextInspection
         )
         return updateCurrentLog(state, updatedLog)
