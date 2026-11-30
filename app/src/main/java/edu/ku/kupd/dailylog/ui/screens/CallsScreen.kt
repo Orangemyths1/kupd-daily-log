@@ -71,6 +71,7 @@ import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.DispositionOption
 import edu.ku.kupd.dailylog.ui.components.VoiceListeningBanner
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
 
@@ -99,6 +100,10 @@ fun CallsScreen(
 ) {
     var showCounts by remember { mutableStateOf(false) }
     val counts = log.computedCounts()
+    // Display newest call first. log.calls itself stays in chronological order
+    // (oldest first) so the DOCX/PDF exports keep their official form order;
+    // edit/delete/clear all target calls by id, never by list position.
+    val callsNewestFirst = log.calls.asReversed()
 
     LazyColumn(
         modifier = Modifier
@@ -106,30 +111,14 @@ fun CallsScreen(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item {
+        item(key = "add_call_buttons_top") {
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { onAddCall(false) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add Call")
-                }
-                FilledTonalButton(
-                    onClick = { onAddCall(true) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Mic, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Voice Add Call")
-                }
-            }
+            AddCallButtonsRow(onAddCall = onAddCall)
         }
 
         item {
             Card(
+                border = kupdCardBorder(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -192,6 +181,7 @@ fun CallsScreen(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    border = kupdCardBorder(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
                     Column(
@@ -212,7 +202,7 @@ fun CallsScreen(
                 }
             }
         } else {
-            items(log.calls, key = { it.id }) { call ->
+            items(callsNewestFirst, key = { it.id }) { call ->
                 CallCard(
                     call = call,
                     onEdit = { onEditCall(call) },
@@ -220,9 +210,41 @@ fun CallsScreen(
                     onClearNow = { onClearCallNow(call.id) }
                 )
             }
+
+            // Footer: same buttons again so they're reachable after scrolling past the last call.
+            item(key = "add_call_buttons_bottom") {
+                Spacer(Modifier.height(4.dp))
+                AddCallButtonsRow(onAddCall = onAddCall)
+            }
         }
 
         item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+/**
+ * The "Add Call" / "Voice Add Call" button pair. Used at both the top of the Calls list and
+ * as its footer, so both rows share identical click handlers, voice trigger and press feedback.
+ */
+@Composable
+private fun AddCallButtonsRow(onAddCall: (autoVoice: Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = { onAddCall(false) },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Add Call")
+        }
+        FilledTonalButton(
+            onClick = { onAddCall(true) },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Default.Mic, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Voice Add Call")
+        }
     }
 }
 
@@ -237,6 +259,7 @@ private fun CallCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
+        border = kupdCardBorder(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
