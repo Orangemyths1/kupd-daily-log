@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.ui.screens
 
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -65,6 +66,7 @@ fun InspectionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
+            border = kupdCardBorder(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -214,6 +216,7 @@ private fun SectionCard(
     content: @Composable () -> Unit
 ) {
     Card(
+        border = kupdCardBorder(),
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {

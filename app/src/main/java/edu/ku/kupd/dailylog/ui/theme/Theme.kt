@@ -1,11 +1,15 @@
 package edu.ku.kupd.dailylog.ui.theme
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 val KuBlue = Color(0xFF0051BA)
 val KuBlueDark = Color(0xFF00367D)
@@ -13,24 +17,25 @@ val KuBlueLight = Color(0xFF5C9DFF)
 val KuCrimson = Color(0xFFD5001C)
 val KuGold = Color(0xFFFFC82D)
 
-private val LightColors = lightColorScheme(
-    primary = KuBlue,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD8E6FF),
-    onPrimaryContainer = Color(0xFF001B3F),
-    secondary = KuCrimson,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFDAD9),
-    onSecondaryContainer = Color(0xFF410004),
-    tertiary = Color(0xFF7B5800),
-    background = Color(0xFFF6F8FC),
-    surface = Color.White,
-    surfaceVariant = Color(0xFFE9EEF6),
-    onSurface = Color(0xFF121822),
-    onSurfaceVariant = Color(0xFF444E5E)
-)
+// ---- Police Theme (night) colors ----
+val PoliceBlack = Color(0xFF000000)
+val PoliceCharcoal = Color(0xFF0A0E14)
+val PoliceCharcoalRaised = Color(0xFF111824)
+val PoliceBlue = Color(0xFF00A8FF)
+val PoliceBlueAlt = Color(0xFF29B6F6)
+val PoliceIceBlue = Color(0xFF80D8FF)
+val PoliceIceBlueSoft = Color(0xFFB3E5FC)
+val PoliceBorderBlue = Color(0xFF1E88E5)
+val PoliceNavy = Color(0xFF00243D)
+val PoliceNavyDeep = Color(0xFF001829)
+val PoliceError = Color(0xFFFF5370)
 
-private val DarkColors = darkColorScheme(
+/**
+ * Light mode: this is the exact palette that previously shipped as Dark Mode.
+ * It is intentionally built with [darkColorScheme] so every token that was not
+ * explicitly overridden keeps the same Material default it had before.
+ */
+private val LightColors = darkColorScheme(
     primary = KuBlueLight,
     onPrimary = Color(0xFF00285E),
     primaryContainer = Color(0xFF003D8E),
@@ -47,14 +52,72 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFAAB6C8)
 )
 
+/**
+ * Dark mode: high-contrast "Police Theme" for night visibility.
+ * Pure OLED black background, near-black cards with a faint blue outline,
+ * bright police-blue lettering/accents and soft ice-blue secondary text.
+ */
+private val PoliceDarkColors = darkColorScheme(
+    primary = PoliceBlue,
+    onPrimary = PoliceBlack,
+    primaryContainer = PoliceNavy,
+    onPrimaryContainer = PoliceIceBlue,
+    inversePrimary = PoliceBorderBlue,
+    secondary = PoliceBlueAlt,
+    onSecondary = PoliceBlack,
+    secondaryContainer = PoliceNavyDeep,
+    onSecondaryContainer = PoliceIceBlueSoft,
+    tertiary = PoliceIceBlue,
+    onTertiary = PoliceBlack,
+    tertiaryContainer = PoliceNavyDeep,
+    onTertiaryContainer = PoliceIceBlue,
+    background = PoliceBlack,
+    onBackground = PoliceBlue,
+    surface = PoliceBlack,
+    onSurface = PoliceBlue,
+    surfaceVariant = PoliceCharcoal,
+    onSurfaceVariant = PoliceIceBlue,
+    surfaceTint = PoliceBlack,
+    inverseSurface = PoliceIceBlueSoft,
+    inverseOnSurface = PoliceBlack,
+    error = PoliceError,
+    onError = PoliceBlack,
+    errorContainer = Color(0xFF3D0010),
+    onErrorContainer = Color(0xFFFFB3C1),
+    outline = PoliceBorderBlue,
+    outlineVariant = PoliceBorderBlue.copy(alpha = 0.35f),
+    scrim = PoliceBlack,
+    surfaceBright = PoliceCharcoalRaised,
+    surfaceDim = PoliceBlack,
+    surfaceContainerLowest = PoliceBlack,
+    surfaceContainerLow = PoliceBlack,
+    surfaceContainer = PoliceCharcoal,
+    surfaceContainerHigh = PoliceCharcoal,
+    surfaceContainerHighest = PoliceCharcoalRaised
+)
+
+/** True while the Police (night) dark theme is active. */
+val LocalPoliceTheme = staticCompositionLocalOf { false }
+
+/**
+ * Border for cards. In Police mode cards get a subtle bright-blue outline so
+ * they stay distinct against the pure black background; otherwise no border.
+ */
+@Composable
+@ReadOnlyComposable
+fun kupdCardBorder(): BorderStroke? =
+    if (LocalPoliceTheme.current) BorderStroke(1.dp, PoliceBorderBlue.copy(alpha = 0.45f)) else null
+
 @Composable
 fun KupdTheme(
     darkModeOverride: Boolean? = null,
     content: @Composable () -> Unit
 ) {
     val useDark = darkModeOverride ?: isSystemInDarkTheme()
-    MaterialTheme(
-        colorScheme = if (useDark) DarkColors else LightColors,
-        content = content
-    )
+    CompositionLocalProvider(LocalPoliceTheme provides useDark) {
+        MaterialTheme(
+            colorScheme = if (useDark) PoliceDarkColors else LightColors,
+            content = content
+        )
+    }
 }

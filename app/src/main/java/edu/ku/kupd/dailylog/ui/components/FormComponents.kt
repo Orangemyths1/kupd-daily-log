@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.ui.components
 
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
@@ -130,6 +131,7 @@ fun VoiceListeningBanner(
 ) {
     AnimatedVisibility(visible = voiceState.isListening || voiceState.statusMessage != null) {
         Card(
+            border = kupdCardBorder(),
             colors = CardDefaults.cardColors(
                 containerColor = if (voiceState.isListening) {
                     MaterialTheme.colorScheme.secondaryContainer

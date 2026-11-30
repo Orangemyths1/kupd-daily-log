@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -56,6 +57,7 @@ import edu.ku.kupd.dailylog.ui.screens.InspectionScreen
 import edu.ku.kupd.dailylog.ui.screens.ShiftSetupScreen
 import edu.ku.kupd.dailylog.ui.screens.SubmitScreen
 import edu.ku.kupd.dailylog.ui.theme.KupdTheme
+import edu.ku.kupd.dailylog.ui.theme.LocalPoliceTheme
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import java.io.File
 
@@ -65,7 +67,12 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Both palettes (Light = former dark palette, Dark = Police theme) use dark
+        // backgrounds, so system bar icons must always be light.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         setContent {
             val appState by viewModel.appState.collectAsState()
             val voiceState by viewModel.voiceState.collectAsState()
@@ -164,11 +171,20 @@ class MainActivity : ComponentActivity() {
                                     fontWeight = FontWeight.Bold
                                 )
                             },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                                actionIconContentColor = MaterialTheme.colorScheme.onPrimary
-                            ),
+                            colors = if (LocalPoliceTheme.current) {
+                                // Police theme: black bar with bright-blue lettering for night use
+                                TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.background,
+                                    titleContentColor = MaterialTheme.colorScheme.primary,
+                                    actionIconContentColor = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                TopAppBarDefaults.topAppBarColors(
+                                    containerColor = MaterialTheme.colorScheme.primary,
+                                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                                )
+                            },
                             actions = {
                                 IconButton(onClick = { viewModel.toggleDarkMode() }) {
                                     Icon(Icons.Default.DarkMode, contentDescription = "Toggle Dark Mode")

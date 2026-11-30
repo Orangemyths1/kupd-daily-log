@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.ui.screens
 
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -89,6 +90,7 @@ fun SubmitScreen(
     ) {
         if (warnings.isNotEmpty()) {
             Card(
+                border = kupdCardBorder(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -106,7 +108,7 @@ fun SubmitScreen(
             }
         }
 
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth(), border = kupdCardBorder()) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Submit Word (.docx) + PDF Together", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
@@ -168,7 +170,7 @@ fun SubmitScreen(
         }
 
         if (appState.archivedLogs.isNotEmpty()) {
-            Card(modifier = Modifier.fillMaxWidth()) {
+            Card(modifier = Modifier.fillMaxWidth(), border = kupdCardBorder()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Past Shifts History", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     appState.archivedLogs.forEach { past ->

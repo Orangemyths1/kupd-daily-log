@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.ui.screens
 
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -84,6 +85,7 @@ fun ShiftSetupScreen(
 
         if (savedVehicles.isNotEmpty()) {
             Card(
+                border = kupdCardBorder(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {

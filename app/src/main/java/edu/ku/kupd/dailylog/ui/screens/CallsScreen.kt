@@ -1,5 +1,6 @@
 package edu.ku.kupd.dailylog.ui.screens
 
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
@@ -60,6 +61,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -106,30 +109,14 @@ fun CallsScreen(
             .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        item {
+        item(key = "add_call_actions_top") {
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { onAddCall(false) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Add Call")
-                }
-                FilledTonalButton(
-                    onClick = { onAddCall(true) },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Mic, contentDescription = null)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Voice Add Call")
-                }
-            }
+            AddCallActionRow(onAddCall = onAddCall)
         }
 
         item {
             Card(
+                border = kupdCardBorder(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -191,6 +178,7 @@ fun CallsScreen(
         if (log.calls.isEmpty()) {
             item {
                 Card(
+                    border = kupdCardBorder(),
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                 ) {
@@ -212,7 +200,10 @@ fun CallsScreen(
                 }
             }
         } else {
-            items(log.calls, key = { it.id }) { call ->
+            // Newest call first: calls are stored in chronological (append) order, which the
+            // DOCX/PDF exports rely on, so only the on-screen order is reversed. Edit/delete/clear
+            // actions are keyed by call.id, so they still target the correct entry.
+            items(log.calls.asReversed(), key = { it.id }) { call ->
                 CallCard(
                     call = call,
                     onEdit = { onEditCall(call) },
@@ -222,7 +213,46 @@ fun CallsScreen(
             }
         }
 
+        // Bottom copy of the add buttons so they are reachable after scrolling past the last call
+        item(key = "add_call_actions_bottom") {
+            Spacer(Modifier.height(4.dp))
+            AddCallActionRow(onAddCall = onAddCall)
+        }
+
         item { Spacer(Modifier.height(24.dp)) }
+    }
+}
+
+/**
+ * "Add Call" / "Voice Add Call" button pair. Used at both the top and bottom of the
+ * Calls list so both rows share identical handlers, voice trigger and haptic feedback.
+ */
+@Composable
+private fun AddCallActionRow(onAddCall: (autoVoice: Boolean) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onAddCall(false)
+            },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Default.Add, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Add Call")
+        }
+        FilledTonalButton(
+            onClick = {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                onAddCall(true)
+            },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Default.Mic, contentDescription = null)
+            Spacer(Modifier.width(6.dp))
+            Text("Voice Add Call")
+        }
     }
 }
 
@@ -236,6 +266,8 @@ private fun CallCard(
     var confirmDelete by remember { mutableStateOf(false) }
 
     Card(
+
+        border = kupdCardBorder(),
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
