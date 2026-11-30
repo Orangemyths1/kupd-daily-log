@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log.apk
-          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.1.1.apk
+          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.2.0.apk
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -69,11 +69,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1
-          name: KUPD Daily Log v1.1.1
+          tag_name: v1.2.0
+          name: KUPD Daily Log v1.2.0
           body: |
-            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.1.1)**.
-            - Fixed Email and Upload/Share chooser launch to run from the `MainActivity` context (resolves `FLAG_ACTIVITY_NEW_TASK` error).
+            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.2.0)**.
+            - New high-contrast "Police Theme" dark mode (OLED black, bright police blue, ice-blue secondary text); light mode now uses the previous dark palette.
+            - Calls tab: "Add Call" / "Voice Add Call" buttons now also appear at the bottom of the calls list.
+            - Calls tab: most recent call is listed first.
           files: |
             release-assets/KUPD-Daily-Log.apk
-            release-assets/KUPD-Daily-Log-v1.1.1.apk
+            release-assets/KUPD-Daily-Log-v1.2.0.apk
