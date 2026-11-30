@@ -54,11 +54,33 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD || 'kupd2026release' }}
         run: gradle testDebugUnitTest assembleRelease --no-daemon
 
+      # Single source of truth for the release version: versionName in app/build.gradle.kts.
+      - name: Read App Version
+        id: version
+        run: |
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          if [ -z "$VERSION" ]; then echo "::error::versionName not found in app/build.gradle.kts"; exit 1; fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "App version: $VERSION"
+
+      # Never overwrite an existing release: bump versionName to publish a new one.
+      - name: Check For Existing Release
+        id: release_check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.version.outputs.name }}" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release v${{ steps.version.outputs.name }} already exists; skipping publish. Bump versionName in app/build.gradle.kts to release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Prepare Release APK Artifacts
         run: |
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log.apk
-          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.1.1.apk
+          cp app/build/outputs/apk/release/app-release.apk "release-assets/KUPD-Daily-Log-v${{ steps.version.outputs.name }}.apk"
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -67,13 +89,12 @@ jobs:
           path: release-assets/*.apk
 
       - name: Publish GitHub Release
+        if: steps.release_check.outputs.exists != 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1
-          name: KUPD Daily Log v1.1.1
-          body: |
-            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.1.1)**.
-            - Fixed Email and Upload/Share chooser launch to run from the `MainActivity` context (resolves `FLAG_ACTIVITY_NEW_TASK` error).
+          tag_name: v${{ steps.version.outputs.name }}
+          name: KUPD Daily Log v${{ steps.version.outputs.name }}
+          body_path: RELEASE_NOTES.md
           files: |
             release-assets/KUPD-Daily-Log.apk
-            release-assets/KUPD-Daily-Log-v1.1.1.apk
+            release-assets/KUPD-Daily-Log-v${{ steps.version.outputs.name }}.apk

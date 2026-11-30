@@ -49,6 +49,7 @@ import edu.ku.kupd.dailylog.model.CleanDirtyChoice
 import edu.ku.kupd.dailylog.model.ConditionChoice
 import edu.ku.kupd.dailylog.model.PassFailChoice
 import edu.ku.kupd.dailylog.model.YesNoChoice
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
 
@@ -130,6 +131,7 @@ fun VoiceListeningBanner(
 ) {
     AnimatedVisibility(visible = voiceState.isListening || voiceState.statusMessage != null) {
         Card(
+            border = kupdCardBorder(),
             colors = CardDefaults.cardColors(
                 containerColor = if (voiceState.isListening) {
                     MaterialTheme.colorScheme.secondaryContainer

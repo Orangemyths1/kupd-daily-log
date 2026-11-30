@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.KUPDDailyLog" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Both in-app palettes (Light = former dark palette, Dark = Police Theme) are dark-toned,
+         so the window base is dark to avoid a white flash before Compose draws. -->
+    <style name="Theme.KUPDDailyLog" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

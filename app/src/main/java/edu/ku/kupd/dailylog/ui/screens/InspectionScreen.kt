@@ -40,6 +40,7 @@ import edu.ku.kupd.dailylog.ui.components.ConditionRow
 import edu.ku.kupd.dailylog.ui.components.PassFailRow
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
 import edu.ku.kupd.dailylog.ui.components.YesNoRow
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
 
@@ -65,6 +66,7 @@ fun InspectionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
+            border = kupdCardBorder(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -215,6 +217,7 @@ private fun SectionCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        border = kupdCardBorder(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

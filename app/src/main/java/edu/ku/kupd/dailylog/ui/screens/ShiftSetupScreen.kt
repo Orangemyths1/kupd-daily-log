@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.PersistedAppState
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
+import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
 
@@ -84,6 +85,7 @@ fun ShiftSetupScreen(
 
         if (savedVehicles.isNotEmpty()) {
             Card(
+                border = kupdCardBorder(),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
