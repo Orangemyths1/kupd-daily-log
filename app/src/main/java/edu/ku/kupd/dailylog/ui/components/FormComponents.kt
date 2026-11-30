@@ -4,7 +4,6 @@ import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,21 +25,19 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -95,7 +92,7 @@ fun VoiceOutlinedField(
         trailingIcon = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 trailingExtra?.invoke()
-                IconButton(onClick = { onMicClick(fieldId, label) }) {
+                TactileIconButton(onClick = { onMicClick(fieldId, label) }) {
                     Icon(
                         imageVector = Icons.Default.Mic,
                         contentDescription = "Voice input for $label",
@@ -167,12 +164,13 @@ fun VoiceListeningBanner(
                         )
                     }
                     if (voiceState.isListening) {
-                        TextButton(onClick = onSkipField) {
-                            Icon(Icons.Default.SkipNext, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Skip")
-                        }
-                        IconButton(onClick = onStop) {
+                        TactileChipButton(
+                            text = "Skip",
+                            onClick = onSkipField,
+                            leadingIcon = Icons.Default.SkipNext
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        TactileIconButton(onClick = onStop, haptic = TactileHaptic.Confirm) {
                             Icon(Icons.Default.Stop, contentDescription = "Stop voice", tint = MaterialTheme.colorScheme.secondary)
                         }
                     }
@@ -188,7 +186,15 @@ fun VoiceListeningBanner(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .premiumTactilePress(
+                            onClick = { onToggleAutoAdvance(!voiceState.autoAdvanceEnabled) },
+                            pressedScale = 0.98f,
+                            shape = RoundedCornerShape(12.dp),
+                            role = Role.Switch
+                        )
+                        .padding(horizontal = 4.dp)
                 ) {
                     Text(
                         text = "Auto-skip to next blank field",
@@ -196,9 +202,50 @@ fun VoiceListeningBanner(
                     )
                     Switch(
                         checked = voiceState.autoAdvanceEnabled,
-                        onCheckedChange = onToggleAutoAdvance
+                        onCheckedChange = null
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Two-option inspection toggle (Pass/Fail, Yes/No, Clean/Dirty, OK/Damaged) built from
+ * [TactileChipButton]s. Tapping the selected option again clears it back to unset.
+ */
+@Composable
+private fun <T> ChoicePairRow(
+    label: String,
+    value: T,
+    unset: T,
+    first: Pair<T, String>,
+    second: Pair<T, String>,
+    firstAccent: Color,
+    secondAccent: Color,
+    onChange: (T) -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 1.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(first to firstAccent, second to secondAccent).forEach { (option, accent) ->
+                val (choice, text) = option
+                TactileChipButton(
+                    text = text,
+                    selected = value == choice,
+                    accentColor = accent,
+                    onClick = { onChange(if (value == choice) unset else choice) }
+                )
             }
         }
     }
@@ -209,156 +256,65 @@ fun PassFailRow(
     label: String,
     value: PassFailChoice,
     onChange: (PassFailChoice) -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(
-                selected = value == PassFailChoice.PASS,
-                onClick = {
-                    onChange(if (value == PassFailChoice.PASS) PassFailChoice.UNSET else PassFailChoice.PASS)
-                },
-                label = { Text("Pass") }
-            )
-            FilterChip(
-                selected = value == PassFailChoice.FAIL,
-                onClick = {
-                    onChange(if (value == PassFailChoice.FAIL) PassFailChoice.UNSET else PassFailChoice.FAIL)
-                },
-                label = { Text("Fail") },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            )
-        }
-    }
-}
+) = ChoicePairRow(
+    label = label,
+    value = value,
+    unset = PassFailChoice.UNSET,
+    first = PassFailChoice.PASS to "Pass",
+    second = PassFailChoice.FAIL to "Fail",
+    firstAccent = TactilePositiveGreen,
+    secondAccent = TactileNegativeRed,
+    onChange = onChange
+)
 
 @Composable
 fun YesNoRow(
     label: String,
     value: YesNoChoice,
     onChange: (YesNoChoice) -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(
-                selected = value == YesNoChoice.YES,
-                onClick = {
-                    onChange(if (value == YesNoChoice.YES) YesNoChoice.UNSET else YesNoChoice.YES)
-                },
-                label = { Text("Yes") }
-            )
-            FilterChip(
-                selected = value == YesNoChoice.NO,
-                onClick = {
-                    onChange(if (value == YesNoChoice.NO) YesNoChoice.UNSET else YesNoChoice.NO)
-                },
-                label = { Text("No") }
-            )
-        }
-    }
-}
+) = ChoicePairRow(
+    label = label,
+    value = value,
+    unset = YesNoChoice.UNSET,
+    first = YesNoChoice.YES to "Yes",
+    second = YesNoChoice.NO to "No",
+    firstAccent = TactilePositiveGreen,
+    // "No" is not inherently an alert (e.g. "New Damage: No"), so it keeps the theme accent.
+    secondAccent = MaterialTheme.colorScheme.primary,
+    onChange = onChange
+)
 
 @Composable
 fun CleanDirtyRow(
     label: String,
     value: CleanDirtyChoice,
     onChange: (CleanDirtyChoice) -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(
-                selected = value == CleanDirtyChoice.CLEAN,
-                onClick = {
-                    onChange(if (value == CleanDirtyChoice.CLEAN) CleanDirtyChoice.UNSET else CleanDirtyChoice.CLEAN)
-                },
-                label = { Text("Clean") }
-            )
-            FilterChip(
-                selected = value == CleanDirtyChoice.DIRTY,
-                onClick = {
-                    onChange(if (value == CleanDirtyChoice.DIRTY) CleanDirtyChoice.UNSET else CleanDirtyChoice.DIRTY)
-                },
-                label = { Text("Dirty") }
-            )
-        }
-    }
-}
+) = ChoicePairRow(
+    label = label,
+    value = value,
+    unset = CleanDirtyChoice.UNSET,
+    first = CleanDirtyChoice.CLEAN to "Clean",
+    second = CleanDirtyChoice.DIRTY to "Dirty",
+    firstAccent = TactilePositiveGreen,
+    secondAccent = TactileNegativeRed,
+    onChange = onChange
+)
 
 @Composable
 fun ConditionRow(
     label: String,
     value: ConditionChoice,
     onChange: (ConditionChoice) -> Unit
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f)
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilterChip(
-                selected = value == ConditionChoice.OK,
-                onClick = {
-                    onChange(if (value == ConditionChoice.OK) ConditionChoice.UNSET else ConditionChoice.OK)
-                },
-                label = { Text("OK") }
-            )
-            FilterChip(
-                selected = value == ConditionChoice.DAMAGED,
-                onClick = {
-                    onChange(if (value == ConditionChoice.DAMAGED) ConditionChoice.UNSET else ConditionChoice.DAMAGED)
-                },
-                label = { Text("Damaged") },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            )
-        }
-    }
-}
+) = ChoicePairRow(
+    label = label,
+    value = value,
+    unset = ConditionChoice.UNSET,
+    first = ConditionChoice.OK to "OK",
+    second = ConditionChoice.DAMAGED to "Damaged",
+    firstAccent = TactilePositiveGreen,
+    secondAccent = TactileNegativeRed,
+    onChange = onChange
+)
 
 @Composable
 fun CheckboxRow(
@@ -370,10 +326,15 @@ fun CheckboxRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .premiumTactilePress(
+                onClick = { onCheckedChange(!checked) },
+                pressedScale = 0.98f,
+                shape = RoundedCornerShape(12.dp),
+                role = Role.Checkbox
+            )
             .padding(vertical = 4.dp)
     ) {
-        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(12.dp))
         Spacer(Modifier.width(6.dp))
         Text(text = label, style = MaterialTheme.typography.bodyMedium)
     }

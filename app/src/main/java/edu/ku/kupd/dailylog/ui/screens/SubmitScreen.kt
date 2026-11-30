@@ -27,17 +27,13 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +53,10 @@ import androidx.compose.ui.window.DialogProperties
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.PersistedAppState
 import edu.ku.kupd.dailylog.model.YesNoChoice
+import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
+import edu.ku.kupd.dailylog.ui.components.TactileChipButton
+import edu.ku.kupd.dailylog.ui.components.TactileHaptic
+import edu.ku.kupd.dailylog.ui.components.TactilePrimaryButton
 import java.io.File
 
 @Composable
@@ -130,7 +130,7 @@ fun SubmitScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Button(
+                TactilePrimaryButton(
                     onClick = onEmailBoth,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -139,9 +139,10 @@ fun SubmitScreen(
                     Text("Email Word + PDF Together")
                 }
 
-                FilledTonalButton(
+                TactilePrimaryButton(
                     onClick = onUploadBoth,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    style = TactileButtonStyle.Tonal
                 ) {
                     Icon(Icons.Default.CloudUpload, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
@@ -149,20 +150,18 @@ fun SubmitScreen(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
+                    TactileChipButton(
                         onClick = onPreviewPdf,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        leadingIcon = Icons.Default.PictureAsPdf
                     ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
                         Text("Preview PDF")
                     }
-                    OutlinedButton(
+                    TactileChipButton(
                         onClick = onSaveToDownloads,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
+                        leadingIcon = Icons.Default.Download
                     ) {
-                        Icon(Icons.Default.Download, contentDescription = null)
-                        Spacer(Modifier.width(6.dp))
                         Text("Save Both")
                     }
                 }
@@ -190,11 +189,11 @@ fun SubmitScreen(
                                     style = MaterialTheme.typography.bodySmall
                                 )
                             }
-                            TextButton(onClick = { onLoadArchivedShift(past.id) }) {
-                                Icon(Icons.Default.Restore, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text("Open")
-                            }
+                            TactileChipButton(
+                                text = "Open",
+                                onClick = { onLoadArchivedShift(past.id) },
+                                leadingIcon = Icons.Default.Restore
+                            )
                         }
                     }
                 }
@@ -260,15 +259,19 @@ private fun PdfPreviewDialog(pdfFile: File, onDismiss: () -> Unit) {
                         fontWeight = FontWeight.Bold
                     )
                     Row {
-                        TextButton(
+                        TactilePrimaryButton(
                             enabled = safeIndex > 0,
-                            onClick = { pageIndex = safeIndex - 1 }
+                            onClick = { pageIndex = safeIndex - 1 },
+                            style = TactileButtonStyle.Text,
+                            haptic = TactileHaptic.Tick
                         ) { Text("Prev") }
-                        TextButton(
+                        TactilePrimaryButton(
                             enabled = safeIndex < pageCount - 1,
-                            onClick = { pageIndex = safeIndex + 1 }
+                            onClick = { pageIndex = safeIndex + 1 },
+                            style = TactileButtonStyle.Text,
+                            haptic = TactileHaptic.Tick
                         ) { Text("Next") }
-                        Button(onClick = onDismiss) { Text("Close") }
+                        TactilePrimaryButton(onClick = onDismiss) { Text("Close") }
                     }
                 }
                 Box(

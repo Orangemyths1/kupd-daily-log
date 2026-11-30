@@ -13,7 +13,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -25,7 +27,6 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -35,6 +36,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,7 +52,9 @@ import androidx.core.content.ContextCompat
 import edu.ku.kupd.dailylog.export.ExportShareHelper
 import edu.ku.kupd.dailylog.ui.DailyLogViewModel
 import edu.ku.kupd.dailylog.ui.UiEvent
+import edu.ku.kupd.dailylog.ui.components.TactileIconButton
 import edu.ku.kupd.dailylog.ui.components.VoiceListeningBanner
+import edu.ku.kupd.dailylog.ui.components.premiumTactilePress
 import edu.ku.kupd.dailylog.ui.screens.CallEditorPanel
 import edu.ku.kupd.dailylog.ui.screens.CallsScreen
 import edu.ku.kupd.dailylog.ui.screens.InspectionScreen
@@ -186,7 +190,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             },
                             actions = {
-                                IconButton(onClick = { viewModel.toggleDarkMode() }) {
+                                TactileIconButton(onClick = { viewModel.toggleDarkMode() }) {
                                     Icon(Icons.Default.DarkMode, contentDescription = "Toggle Dark Mode")
                                 }
                             }
@@ -195,25 +199,25 @@ class MainActivity : ComponentActivity() {
                     bottomBar = {
                         if (editingCall == null) {
                             NavigationBar {
-                                NavigationBarItem(
+                                TactileNavItem(
                                     selected = selectedTab == 0,
                                     onClick = { selectedTab = 0 },
                                     icon = { Icon(Icons.Default.DirectionsCar, contentDescription = null) },
                                     label = { Text("Shift") }
                                 )
-                                NavigationBarItem(
+                                TactileNavItem(
                                     selected = selectedTab == 1,
                                     onClick = { selectedTab = 1 },
                                     icon = { Icon(Icons.Default.Build, contentDescription = null) },
                                     label = { Text("Inspect") }
                                 )
-                                NavigationBarItem(
+                                TactileNavItem(
                                     selected = selectedTab == 2,
                                     onClick = { selectedTab = 2 },
                                     icon = { Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null) },
                                     label = { Text("Calls (${appState.currentLog.calls.size})") }
                                 )
-                                NavigationBarItem(
+                                TactileNavItem(
                                     selected = selectedTab == 3,
                                     onClick = { selectedTab = 3 },
                                     icon = { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null) },
@@ -337,4 +341,27 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/**
+ * Bottom navigation tab with tactile feedback: the tab keeps Material3's own selection
+ * indicator and bounded ripple, and [premiumTactilePress] adds compression, the contact-point
+ * light burst and a haptic tick.
+ */
+@Composable
+private fun RowScope.TactileNavItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit,
+    label: @Composable () -> Unit
+) {
+    val source = remember { MutableInteractionSource() }
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        icon = icon,
+        label = label,
+        modifier = Modifier.premiumTactilePress(interactionSource = source),
+        interactionSource = source
+    )
 }

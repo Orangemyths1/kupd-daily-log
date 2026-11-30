@@ -19,8 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +37,9 @@ import edu.ku.kupd.dailylog.ui.components.CheckboxRow
 import edu.ku.kupd.dailylog.ui.components.CleanDirtyRow
 import edu.ku.kupd.dailylog.ui.components.ConditionRow
 import edu.ku.kupd.dailylog.ui.components.PassFailRow
+import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
+import edu.ku.kupd.dailylog.ui.components.TactileChipButton
+import edu.ku.kupd.dailylog.ui.components.TactilePrimaryButton
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
 import edu.ku.kupd.dailylog.ui.components.YesNoRow
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
@@ -81,9 +82,10 @@ fun InspectionScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
-                FilledTonalButton(
+                TactilePrimaryButton(
                     onClick = { onUpdateInspection { it.standardAllPass() } },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    style = TactileButtonStyle.Tonal
                 ) {
                     Icon(Icons.Default.DoneAll, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
@@ -177,12 +179,12 @@ fun InspectionScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf("2", "3", "4", "5", "6", "7", "8").forEach { num ->
-                    FilterChip(
+                    TactileChipButton(
+                        text = num,
                         selected = insp.mdcNumber == num,
                         onClick = {
                             onUpdateInspection { it.copy(mdcNumber = if (it.mdcNumber == num) "" else num) }
-                        },
-                        label = { Text(num) }
+                        }
                     )
                 }
             }

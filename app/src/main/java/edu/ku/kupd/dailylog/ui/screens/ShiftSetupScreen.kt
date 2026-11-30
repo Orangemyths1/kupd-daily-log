@@ -21,16 +21,11 @@ import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +40,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.PersistedAppState
+import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
+import edu.ku.kupd.dailylog.ui.components.TactileChipButton
+import edu.ku.kupd.dailylog.ui.components.TactileHaptic
+import edu.ku.kupd.dailylog.ui.components.TactileIconButton
+import edu.ku.kupd.dailylog.ui.components.TactilePrimaryButton
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
@@ -74,7 +74,7 @@ fun ShiftSetupScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Button(
+        TactilePrimaryButton(
             onClick = onVoiceFillBlanks,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -112,13 +112,11 @@ fun ShiftSetupScreen(
                     ) {
                         savedVehicles.forEach { veh ->
                             val selected = veh.vehicleNumber.equals(log.vehicleNumber.trim(), ignoreCase = true)
-                            FilterChip(
+                            val mi = if (veh.lastMileage.isNotBlank()) " (${veh.lastMileage} mi)" else ""
+                            TactileChipButton(
+                                text = "Veh #${veh.vehicleNumber}$mi",
                                 selected = selected,
-                                onClick = { onSelectVehicle(veh.vehicleNumber) },
-                                label = {
-                                    val mi = if (veh.lastMileage.isNotBlank()) " (${veh.lastMileage} mi)" else ""
-                                    Text("Veh #${veh.vehicleNumber}$mi")
-                                }
+                                onClick = { onSelectVehicle(veh.vehicleNumber) }
                             )
                         }
                     }
@@ -139,7 +137,7 @@ fun ShiftSetupScreen(
             focusRequester = focusRequesters.getValue(VoiceFieldId.DATE),
             bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.DATE),
             trailingExtra = {
-                IconButton(onClick = { onUpdateLog { it.copy(date = DailyLogDocument.todayFormatted()) } }) {
+                TactileIconButton(onClick = { onUpdateLog { it.copy(date = DailyLogDocument.todayFormatted()) } }) {
                     Icon(Icons.Default.Today, contentDescription = "Set Today")
                 }
             }
@@ -257,9 +255,10 @@ fun ShiftSetupScreen(
         }
 
         Spacer(Modifier.height(4.dp))
-        OutlinedButton(
+        TactilePrimaryButton(
             onClick = { showNewShiftDialog = true },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            style = TactileButtonStyle.Outlined
         ) {
             Icon(Icons.Default.AddCircleOutline, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -278,7 +277,7 @@ fun ShiftSetupScreen(
                 )
             },
             confirmButton = {
-                Button(onClick = {
+                TactilePrimaryButton(onClick = {
                     showNewShiftDialog = false
                     onStartNewShift()
                 }) {
@@ -286,7 +285,11 @@ fun ShiftSetupScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showNewShiftDialog = false }) {
+                TactilePrimaryButton(
+                    onClick = { showNewShiftDialog = false },
+                    style = TactileButtonStyle.Text,
+                    haptic = TactileHaptic.Tick
+                ) {
                     Text("Cancel")
                 }
             }

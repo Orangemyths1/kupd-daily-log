@@ -4,6 +4,7 @@ import edu.ku.kupd.dailylog.ui.theme.kupdCardBorder
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -33,26 +34,19 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,8 +55,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -72,7 +64,13 @@ import edu.ku.kupd.dailylog.model.CallEntry
 import edu.ku.kupd.dailylog.model.CallTypeOption
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.DispositionOption
+import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
+import edu.ku.kupd.dailylog.ui.components.TactileChipButton
+import edu.ku.kupd.dailylog.ui.components.TactileHaptic
+import edu.ku.kupd.dailylog.ui.components.TactileIconButton
+import edu.ku.kupd.dailylog.ui.components.TactilePrimaryButton
 import edu.ku.kupd.dailylog.ui.components.VoiceListeningBanner
+import edu.ku.kupd.dailylog.ui.components.premiumTactilePress
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
 import edu.ku.kupd.dailylog.voice.VoiceFieldId
 import edu.ku.kupd.dailylog.voice.VoiceUiState
@@ -131,7 +129,11 @@ fun CallsScreen(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold
                         )
-                        TextButton(onClick = { showCounts = !showCounts }) {
+                        TactilePrimaryButton(
+                            onClick = { showCounts = !showCounts },
+                            style = TactileButtonStyle.Text,
+                            haptic = TactileHaptic.Tick
+                        ) {
                             Text(if (showCounts) "Hide" else "Adjust Totals")
                             Icon(
                                 if (showCounts) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -163,10 +165,13 @@ fun CallsScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { onAdjustCount(key, -1) }) { Text("-") }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    TactileChipButton(text = "−", onClick = { onAdjustCount(key, -1) })
                                     Text(value.toString(), fontWeight = FontWeight.Bold)
-                                    TextButton(onClick = { onAdjustCount(key, 1) }) { Text("+") }
+                                    TactileChipButton(text = "+", onClick = { onAdjustCount(key, 1) })
                                 }
                             }
                         }
@@ -225,29 +230,23 @@ fun CallsScreen(
 
 /**
  * "Add Call" / "Voice Add Call" button pair. Used at both the top and bottom of the
- * Calls list so both rows share identical handlers, voice trigger and haptic feedback.
+ * Calls list so both rows share identical handlers, voice trigger, press animation and haptics.
  */
 @Composable
 private fun AddCallActionRow(onAddCall: (autoVoice: Boolean) -> Unit) {
-    val haptics = LocalHapticFeedback.current
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        Button(
-            onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onAddCall(false)
-            },
+        TactilePrimaryButton(
+            onClick = { onAddCall(false) },
             modifier = Modifier.weight(1f)
         ) {
             Icon(Icons.Default.Add, contentDescription = null)
             Spacer(Modifier.width(6.dp))
             Text("Add Call")
         }
-        FilledTonalButton(
-            onClick = {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onAddCall(true)
-            },
-            modifier = Modifier.weight(1f)
+        TactilePrimaryButton(
+            onClick = { onAddCall(true) },
+            modifier = Modifier.weight(1f),
+            style = TactileButtonStyle.Tonal
         ) {
             Icon(Icons.Default.Mic, contentDescription = null)
             Spacer(Modifier.width(6.dp))
@@ -341,17 +340,18 @@ private fun CallCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 if (call.timeOut.isBlank()) {
-                    OutlinedButton(onClick = onClearNow) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Clear Now")
-                    }
+                    TactileChipButton(
+                        text = "Clear Now",
+                        onClick = onClearNow,
+                        leadingIcon = Icons.Default.CheckCircle,
+                        haptic = TactileHaptic.Confirm
+                    )
                     Spacer(Modifier.width(8.dp))
                 }
-                IconButton(onClick = onEdit) {
+                TactileIconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit call")
                 }
-                IconButton(onClick = { confirmDelete = true }) {
+                TactileIconButton(onClick = { confirmDelete = true }) {
                     Icon(Icons.Default.Delete, contentDescription = "Delete call", tint = MaterialTheme.colorScheme.secondary)
                 }
             }
@@ -363,13 +363,17 @@ private fun CallCard(
             onDismissRequest = { confirmDelete = false },
             title = { Text("Delete this call?") },
             confirmButton = {
-                Button(onClick = {
+                TactilePrimaryButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }) { Text("Cancel") }
+                TactilePrimaryButton(
+                    onClick = { confirmDelete = false },
+                    style = TactileButtonStyle.Text,
+                    haptic = TactileHaptic.Tick
+                ) { Text("Cancel") }
             }
         )
     }
@@ -408,15 +412,13 @@ fun CallEditorPanel(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
-                OutlinedButton(onClick = onDismiss) {
-                    Text("Cancel")
-                }
+                TactileChipButton(text = "Cancel", onClick = onDismiss)
                 Text(
                     text = "Call Entry",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold
                 )
-                Button(onClick = onSave) {
+                TactilePrimaryButton(onClick = onSave) {
                     Text("Save Call")
                 }
             }
@@ -454,7 +456,7 @@ fun CallEditorPanel(
                     focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
                     bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_IN),
                     trailingExtra = {
-                        IconButton(onClick = { onUpdate { it.copy(timeIn = DailyLogDocument.nowMilitary()) } }) {
+                        TactileIconButton(onClick = { onUpdate { it.copy(timeIn = DailyLogDocument.nowMilitary()) } }) {
                             Icon(Icons.Default.Schedule, contentDescription = "Now")
                         }
                     }
@@ -473,7 +475,7 @@ fun CallEditorPanel(
                     focusRequester = focusRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
                     bringIntoViewRequester = bringIntoViewRequesters.getValue(VoiceFieldId.CALL_TIME_OUT),
                     trailingExtra = {
-                        IconButton(onClick = { onUpdate { it.copy(timeOut = DailyLogDocument.nowMilitary()) } }) {
+                        TactileIconButton(onClick = { onUpdate { it.copy(timeOut = DailyLogDocument.nowMilitary()) } }) {
                             Icon(Icons.Default.Schedule, contentDescription = "Now")
                         }
                     }
@@ -523,9 +525,10 @@ fun CallEditorPanel(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     savedLocations.take(8).forEach { loc ->
-                        AssistChip(
-                            onClick = { onUpdate { it.copy(location = loc) } },
-                            label = { Text(loc) }
+                        TactileChipButton(
+                            text = loc,
+                            selected = call.location == loc,
+                            onClick = { onUpdate { it.copy(location = loc) } }
                         )
                     }
                 }
@@ -595,13 +598,12 @@ fun CallEditorPanel(
                     .navigationBarsPadding()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                OutlinedButton(
+                TactileChipButton(
+                    text = "Cancel",
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f)
-                ) {
-                    Text("Cancel")
-                }
-                Button(
+                )
+                TactilePrimaryButton(
                     onClick = onSave,
                     modifier = Modifier.weight(1f)
                 ) {
@@ -645,7 +647,7 @@ private fun FormCodeDropdownWithChips(
                 placeholder = { Text("Tap to choose from form list") },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { onMicClick(voiceFieldId, label) }) {
+                        TactileIconButton(onClick = { onMicClick(voiceFieldId, label) }) {
                             Icon(
                                 imageVector = Icons.Default.Mic,
                                 contentDescription = "Voice input for $label",
@@ -669,12 +671,15 @@ private fun FormCodeDropdownWithChips(
                 onDismissRequest = { expanded = false }
             ) {
                 options.forEach { (code, fullLabel) ->
+                    val itemSource = remember { MutableInteractionSource() }
                     DropdownMenuItem(
                         text = { Text("$code — $fullLabel") },
                         onClick = {
                             onSelectCode(code)
                             expanded = false
-                        }
+                        },
+                        modifier = Modifier.premiumTactilePress(interactionSource = itemSource, pressedScale = 0.97f),
+                        interactionSource = itemSource
                     )
                 }
             }
@@ -686,12 +691,12 @@ private fun FormCodeDropdownWithChips(
             modifier = Modifier.fillMaxWidth()
         ) {
             options.forEach { (code, _) ->
-                FilterChip(
+                TactileChipButton(
+                    text = code,
                     selected = selectedCode.equals(code, ignoreCase = true),
                     onClick = {
                         onSelectCode(if (selectedCode.equals(code, ignoreCase = true)) "" else code)
-                    },
-                    label = { Text(code) }
+                    }
                 )
             }
         }
