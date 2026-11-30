@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log.apk
-          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.2.0.apk
+          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.3.0.apk
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -69,14 +69,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2.0
-          name: KUPD Daily Log v1.2.0
+          tag_name: v1.3.0
+          name: KUPD Daily Log v1.3.0
           body: |
-            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.2.0)**.
-            - New high-contrast Police Theme for Dark Mode (OLED black background, police-blue text and accents, ice-blue secondary text, blue-outlined cards).
-            - Light Mode now uses the previous dark color scheme.
-            - Calls tab: Add Call / Voice Add Call buttons repeated at the bottom of the list.
-            - Calls tab: newest call is shown at the top (exports keep chronological order).
+            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.3.0)**.
+            - Tactile controls everywhere: every button, chip, mic icon and navigation tab now compresses on press with a spring animation, shows a light burst from the touch point, and gives haptic feedback.
+            - Inspection toggles: Pass / Clean / Yes / OK highlight green, Fail / Dirty / Damaged highlight crimson.
+            - Includes v1.2.0: Police Theme dark mode, bottom Add Call buttons, newest-first call list.
           files: |
             release-assets/KUPD-Daily-Log.apk
-            release-assets/KUPD-Daily-Log-v1.2.0.apk
+            release-assets/KUPD-Daily-Log-v1.3.0.apk
