@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -81,6 +82,7 @@ fun CallsScreen(
     log: DailyLogDocument,
     savedLocations: List<String>,
     editingCall: CallEntry?,
+    listState: LazyListState,
     voiceState: VoiceUiState,
     focusRequesters: Map<VoiceFieldId, FocusRequester>,
     bringIntoViewRequesters: Map<VoiceFieldId, BringIntoViewRequester>,
@@ -106,6 +108,7 @@ fun CallsScreen(
     val callsNewestFirst = log.calls.asReversed()
 
     LazyColumn(
+        state = listState,
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp),

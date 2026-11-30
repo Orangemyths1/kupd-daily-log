@@ -28,9 +28,13 @@ val PoliceIceBlueLight = Color(0xFFB3E5FC)
 val PoliceBorderBlue = Color(0xFF1E88E5)
 val PoliceBorderBlueLowAlpha = Color(0x661E88E5) // #1E88E5 @ 40% alpha
 val PoliceBlueContainer = Color(0xFF002A40)
+val PoliceBlueTonal = Color(0xFF0D2B45)       // tonal buttons, selected chips, nav pill
+val PoliceInverseAccent = Color(0xFF00456B)   // snackbar action on ice-blue snackbar
+val PolicePopup = Color(0xFF121A24)           // menus, nav bar
+val PolicePopupHigh = Color(0xFF161E2A)       // dialogs
+val PolicePopupHighest = Color(0xFF1C2633)
+// Red is reserved for `secondary` only: delete icon, active-mic tint, warning icon.
 val PoliceRed = Color(0xFFFF5252)
-val PoliceRedContainer = Color(0xFF3A0A0E)
-val PoliceRedOnContainer = Color(0xFFFFCDD2)
 
 /**
  * Light mode: the palette that was previously the app's dark mode.
@@ -60,11 +64,11 @@ private val PoliceDarkColors = darkColorScheme(
     onPrimary = PoliceBlack,
     primaryContainer = PoliceBlueContainer,
     onPrimaryContainer = PoliceIceBlue,
-    inversePrimary = PoliceBorderBlue,
+    inversePrimary = PoliceInverseAccent,
     secondary = PoliceRed,
     onSecondary = PoliceBlack,
-    secondaryContainer = PoliceRedContainer,
-    onSecondaryContainer = PoliceRedOnContainer,
+    secondaryContainer = PoliceBlueTonal,
+    onSecondaryContainer = PoliceIceBlue,
     tertiary = PoliceIceBlueLight,
     onTertiary = PoliceBlack,
     tertiaryContainer = PoliceBlueContainer,
@@ -85,9 +89,9 @@ private val PoliceDarkColors = darkColorScheme(
     surfaceDim = PoliceBlack,
     surfaceContainerLowest = PoliceBlack,
     surfaceContainerLow = PoliceBlack,
-    surfaceContainer = PoliceCharcoal,
-    surfaceContainerHigh = PoliceCharcoal,
-    surfaceContainerHighest = PoliceCharcoalRaised
+    surfaceContainer = PolicePopup,
+    surfaceContainerHigh = PolicePopupHigh,
+    surfaceContainerHighest = PolicePopupHighest
 )
 
 /** Border drawn around cards: subtle blue outline in Police dark mode, none in light mode. */

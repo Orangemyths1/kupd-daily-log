@@ -35,6 +35,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,10 +67,14 @@ class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Both app palettes are dark-toned, so always use light system-bar icons
-        // instead of following the phone's system light/dark setting.
+        // Fixed system-bar icon colors instead of following the phone's light/dark setting:
+        // dark status-bar icons over the bright blue top bar (both themes), and light
+        // navigation-bar icons over the dark bottom navigation (both palettes are dark-toned).
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            statusBarStyle = SystemBarStyle.light(
+                android.graphics.Color.TRANSPARENT,
+                android.graphics.Color.TRANSPARENT
+            ),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         setContent {
@@ -82,6 +87,17 @@ class MainActivity : ComponentActivity() {
             var previewPdfFile by remember { mutableStateOf<File?>(null) }
             var pendingVoiceAction by remember { mutableStateOf<(() -> Unit)?>(null) }
             var fallbackTargetField by remember { mutableStateOf<VoiceFieldId?>(null) }
+
+            // Calls list scroll state lives here (not inside CallsScreen) so it survives the
+            // call editor temporarily replacing the Calls tab.
+            val callsListState = rememberLazyListState()
+            val callCount = appState.currentLog.calls.size
+            var lastCallCount by remember { mutableIntStateOf(callCount) }
+            LaunchedEffect(callCount) {
+                // A newly added call is shown at the top (newest first): jump there so it's visible.
+                if (callCount > lastCallCount) callsListState.requestScrollToItem(0)
+                lastCallCount = callCount
+            }
 
             val snackbarHostState = remember { SnackbarHostState() }
 
@@ -279,6 +295,7 @@ class MainActivity : ComponentActivity() {
                                 log = appState.currentLog,
                                 savedLocations = appState.officerProfile.savedLocations,
                                 editingCall = editingCall,
+                                listState = callsListState,
                                 voiceState = voiceState,
                                 focusRequesters = focusRequesters,
                                 bringIntoViewRequesters = bringIntoViewRequesters,
