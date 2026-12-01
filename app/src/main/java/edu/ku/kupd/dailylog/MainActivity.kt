@@ -316,7 +316,8 @@ class MainActivity : ComponentActivity() {
                                 onNextBlank = viewModel::focusNextBlankAfter,
                                 onToggleAutoAdvance = viewModel::setVoiceAutoAdvance,
                                 onSkipVoiceField = viewModel::skipCurrentVoiceField,
-                                onStopVoice = viewModel::stopVoice
+                                onStopVoice = viewModel::stopVoice,
+                                onStartNewShift = viewModel::startNewShift
                             )
 
                             3 -> SubmitScreen(

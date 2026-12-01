@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.AddCircleOutline
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Today
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -40,9 +39,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.PersistedAppState
+import edu.ku.kupd.dailylog.ui.components.StartNewShiftDialog
 import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
 import edu.ku.kupd.dailylog.ui.components.TactileChipButton
-import edu.ku.kupd.dailylog.ui.components.TactileHaptic
 import edu.ku.kupd.dailylog.ui.components.TactileIconButton
 import edu.ku.kupd.dailylog.ui.components.TactilePrimaryButton
 import edu.ku.kupd.dailylog.ui.components.VoiceOutlinedField
@@ -262,37 +261,19 @@ fun ShiftSetupScreen(
         ) {
             Icon(Icons.Default.AddCircleOutline, contentDescription = null)
             Spacer(Modifier.width(8.dp))
-            Text("Start New Shift (Archive Current & Roll Mileage)")
+            Text("Start New Shift (Clear Calls, Archive & Roll Mileage)")
         }
         Spacer(Modifier.height(24.dp))
     }
 
     if (showNewShiftDialog) {
-        AlertDialog(
-            onDismissRequest = { showNewShiftDialog = false },
-            title = { Text("Start New Shift?") },
-            text = {
-                Text(
-                    "Your current shift will be saved in History. Today's date will be set, your Name/ESN/Vehicle checkboxes will stay remembered, and Beginning Mileage will roll forward from Ending Mileage."
-                )
+        StartNewShiftDialog(
+            callCount = log.calls.size,
+            onConfirm = {
+                showNewShiftDialog = false
+                onStartNewShift()
             },
-            confirmButton = {
-                TactilePrimaryButton(onClick = {
-                    showNewShiftDialog = false
-                    onStartNewShift()
-                }) {
-                    Text("Start New Shift")
-                }
-            },
-            dismissButton = {
-                TactilePrimaryButton(
-                    onClick = { showNewShiftDialog = false },
-                    style = TactileButtonStyle.Text,
-                    haptic = TactileHaptic.Tick
-                ) {
-                    Text("Cancel")
-                }
-            }
+            onDismiss = { showNewShiftDialog = false }
         )
     }
 }

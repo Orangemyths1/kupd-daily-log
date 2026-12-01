@@ -111,7 +111,7 @@ class DailyLogViewModel(application: Application) : AndroidViewModel(application
 
     fun startNewShift() {
         _appState.value = repository.startNewShift(_appState.value)
-        _events.tryEmit(UiEvent.ShowMessage("Started new shift. Previous shift archived."))
+        _events.tryEmit(UiEvent.ShowMessage("New shift started. Calls cleared; previous shift saved in Past Shifts."))
     }
 
     fun loadArchivedShift(id: String) {

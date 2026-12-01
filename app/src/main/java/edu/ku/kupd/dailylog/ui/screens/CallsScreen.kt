@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -64,6 +65,7 @@ import edu.ku.kupd.dailylog.model.CallEntry
 import edu.ku.kupd.dailylog.model.CallTypeOption
 import edu.ku.kupd.dailylog.model.DailyLogDocument
 import edu.ku.kupd.dailylog.model.DispositionOption
+import edu.ku.kupd.dailylog.ui.components.StartNewShiftDialog
 import edu.ku.kupd.dailylog.ui.components.TactileButtonStyle
 import edu.ku.kupd.dailylog.ui.components.TactileChipButton
 import edu.ku.kupd.dailylog.ui.components.TactileHaptic
@@ -96,9 +98,11 @@ fun CallsScreen(
     onNextBlank: (VoiceFieldId) -> Unit,
     onToggleAutoAdvance: (Boolean) -> Unit,
     onSkipVoiceField: () -> Unit,
-    onStopVoice: () -> Unit
+    onStopVoice: () -> Unit,
+    onStartNewShift: () -> Unit
 ) {
     var showCounts by remember { mutableStateOf(false) }
+    var showNewShiftDialog by remember { mutableStateOf(false) }
     val counts = log.computedCounts()
 
     LazyColumn(
@@ -224,7 +228,34 @@ fun CallsScreen(
             AddCallActionRow(onAddCall = onAddCall)
         }
 
+        // Start a new shift day: archives this shift (calls included) and empties the list
+        if (log.calls.isNotEmpty()) {
+            item(key = "start_fresh") {
+                Spacer(Modifier.height(4.dp))
+                TactilePrimaryButton(
+                    onClick = { showNewShiftDialog = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    style = TactileButtonStyle.Outlined
+                ) {
+                    Icon(Icons.Default.RestartAlt, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Start Fresh: New Shift Day (Clear Calls)")
+                }
+            }
+        }
+
         item { Spacer(Modifier.height(24.dp)) }
+    }
+
+    if (showNewShiftDialog) {
+        StartNewShiftDialog(
+            callCount = log.calls.size,
+            onConfirm = {
+                showNewShiftDialog = false
+                onStartNewShift()
+            },
+            onDismiss = { showNewShiftDialog = false }
+        )
     }
 }
 
