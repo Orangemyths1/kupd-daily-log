@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log.apk
-          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.3.0.apk
+          cp app/build/outputs/apk/release/app-release.apk release-assets/KUPD-Daily-Log-v1.4.0.apk
 
       - name: Upload APK Workflow Artifact
         uses: actions/upload-artifact@v4
@@ -69,13 +69,13 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.0
-          name: KUPD Daily Log v1.3.0
+          tag_name: v1.4.0
+          name: KUPD Daily Log v1.4.0
           body: |
-            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.3.0)**.
-            - Tactile controls everywhere: every button, chip, mic icon and navigation tab now compresses on press with a spring animation, shows a light burst from the touch point, and gives haptic feedback.
-            - Inspection toggles: Pass / Clean / Yes / OK highlight green, Fail / Dirty / Damaged highlight crimson.
-            - Includes v1.2.0: Police Theme dark mode, bottom Add Call buttons, newest-first call list.
+            Signed Android APK for **Form 10 KUPD Daily Activity Log & Vehicle Inspection (v1.4.0)**.
+            - New "Start Fresh: New Shift Day (Clear Calls)" button on the Calls tab. After a confirmation, it clears the call list and saves the previous shift (calls included) in Past Shifts History on the Submit tab.
+            - The Shift tab's Start New Shift button now says it clears calls, and both buttons share the same confirmation.
+            - Includes v1.3.0: tactile press animations, light burst and haptics on every control; green/crimson inspection toggles.
           files: |
             release-assets/KUPD-Daily-Log.apk
-            release-assets/KUPD-Daily-Log-v1.3.0.apk
+            release-assets/KUPD-Daily-Log-v1.4.0.apk
