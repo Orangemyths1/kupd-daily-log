@@ -27,14 +27,8 @@ object ExportShareHelper {
 
     fun generateBothToCache(context: Context, log: DailyLogDocument): ExportedPair {
         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val safeDate = log.date.replace("/", "-").replace(Regex("[^A-Za-z0-9_-]"), "").ifBlank { "Shift" }
-        val safeOfficer = log.officerName.trim()
-            .split(Regex("\\s+"))
-            .lastOrNull()
-            ?.replace(Regex("[^A-Za-z0-9_-]"), "")
-            ?.ifBlank { "Officer" } ?: "Officer"
-        val safeVeh = log.vehicleNumber.replace(Regex("[^A-Za-z0-9_-]"), "").ifBlank { "Veh" }
-        val baseName = "KUPD_Daily_Log_${safeDate}_${safeOfficer}_Veh$safeVeh"
+        // e.g. 12-03-2026-366-C  (date - ESN - shift letter)
+        val baseName = ExportFileNamer.baseName(log)
 
         val docxFile = File(exportDir, "$baseName.docx")
         val pdfFile = File(exportDir, "$baseName.pdf")
